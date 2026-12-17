@@ -1,28 +1,29 @@
-# e’sFooty — Football Jersey Store
+# e’sFooty v2 — Full-stack store foundation
 
-A responsive, static e-commerce storefront built with HTML, CSS and vanilla JavaScript. It is suitable for GitHub and Render Static Site deployment.
+This upgrade changes the Render deployment from a Static Site to a Node.js Web Service and adds PostgreSQL-backed orders, private single-admin login, product inventory controls, stock availability toggles, order management, Hubtel hosted checkout endpoints, and draft policy pages.
 
-## Included
-- Responsive storefront and product catalog
-- 20 club jersey listings and 10 national-team listings
-- GH₵250–GH₵300 price range
-- Search, club/country filters and sorting
-- Shopping bag with quantity controls and localStorage persistence
-- WhatsApp checkout message generation
+## Important status
+- Hubtel is **not live** until e’sFooty completes merchant onboarding and the three Hubtel environment variables are configured.
+- The existing storefront remains the visual storefront. Its current checkout still opens WhatsApp; the new order/payment API is a backend foundation and the customer checkout UI must be connected to it before taking online orders.
+- The database starts empty. Add products through `/admin` after deployment; seed/catalog migration and front-end API wiring are the next implementation stage.
+- The Hubtel callback endpoint uses the documented callback fields and should be hardened with Hubtel's current callback source-IP allowlisting and transaction-status reconciliation before production. Do not treat a browser return as proof of payment.
+- Terms/privacy pages are starter drafts, not legal advice; verify the final policy with actual operations and Ghanaian requirements.
 
-## Before going live
-1. WhatsApp checkout is configured for 020 769 7333 (international format: `233207697333`).
-2. Replace the CSS jersey illustrations with your own supplier/product photos when available. The current visuals are stylised shirt illustrations, not verified photographs of official club kits. Make sure you have permission to use any product images, club crests and brand marks.
-3. Check product names, prices, sizes, availability, delivery fees and return policy before accepting orders.
+## Local setup
+1. Create a PostgreSQL database.
+2. `npm install`
+3. Copy `.env.example` to `.env`; set DATABASE_URL, a long random SESSION_SECRET, ADMIN_EMAIL and a strong ADMIN_PASSWORD.
+4. `npm start`
+5. Store: `/`; Admin: `/admin`; Health: `/api/health`.
 
-## Run locally
-Open `index.html` in a browser, or use a local static server.
+## Render deployment
+1. Create a Render PostgreSQL database and copy its Internal Database URL.
+2. Create a **Web Service** connected to the GitHub repository (not a Static Site).
+3. Root Directory: blank; Build Command: `npm install`; Start Command: `npm start`.
+4. Add env vars: `DATABASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL=the.maleekz@gmail.com`, `ADMIN_PASSWORD` (strong unique password), `STORE_URL=https://YOUR-SERVICE.onrender.com`.
+5. Deploy. Set Hubtel variables only after merchant onboarding: `HUBTEL_API_ID`, `HUBTEL_API_KEY`, `HUBTEL_MERCHANT_ACCOUNT`.
+6. Do not commit `.env` or payment credentials to GitHub.
 
-## Deploy on Render
-1. Push this folder to a GitHub repository.
-2. In Render, choose **New + → Static Site** and connect the repository.
-3. Build command: leave blank.
-4. Publish directory: `.`
-5. Click **Create Static Site**.
-
-No backend or environment variables are required for this first version. Cart data is stored in each visitor's browser. Orders are sent to WhatsApp; this version does not collect online payments or store customer orders centrally.
+## Hubtel
+Official docs: https://developers.hubtel.com/docs/api-documentation/payment-apis/online-checkout
+The server creates a hosted checkout using `POST https://payproxyapi.hubtel.com/items/initiate`. Payment is only confirmed by a verified callback/status check, never by the return URL alone. Hubtel requires a merchant account and credentials before live payments.
